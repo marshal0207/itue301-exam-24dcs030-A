@@ -27,6 +27,11 @@ export default function NavBar() {
           <button type="button" className="link-button" onClick={handleLogout}>Logout</button>
         </div>
       )}
+      {!token && (
+        <div className="nav-links">
+          <Link to="/">Sign In</Link>
+        </div>
+      )}
     </nav>
   )
 }

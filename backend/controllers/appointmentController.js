@@ -77,11 +77,29 @@ export const createAppointment = asyncHandler(async (req, res) => {
 })
 
 export const listMyAppointments = asyncHandler(async (req, res) => {
-  const appointments = await Appointment.find({ patientId: req.user.id })
-    .populate('doctorId', 'name specialization')
-    .sort({ createdAt: -1 })
+  let appointments
+  let doctorProfile
 
-  return res.status(200).json({ success: true, data: { appointments } })
+  if (req.user.role === 'doctor') {
+    doctorProfile = await Doctor.findOne({ userId: req.user.id }).select('_id isAvailable')
+    if (!doctorProfile) throw httpError(404, 'Doctor profile not found.')
+
+    appointments = await Appointment.find({ doctorId: doctorProfile._id })
+      .populate('patientId', 'name email phone')
+      .sort({ createdAt: -1 })
+  } else {
+    appointments = await Appointment.find({ patientId: req.user.id })
+      .populate('doctorId', 'name specialization')
+      .sort({ createdAt: -1 })
+  }
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      appointments,
+      ...(doctorProfile ? { doctor: doctorProfile } : {}),
+    },
+  })
 })
 
 export const cancelAppointment = asyncHandler(async (req, res) => {
