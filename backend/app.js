@@ -3,6 +3,7 @@ import express from 'express'
 import appointmentRoutes from './routes/appointmentRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import doctorRoutes from './routes/doctorRoutes.js'
+import './listeners/reminderListener.js'
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import requestLogger from './middleware/requestLogger.js'
 

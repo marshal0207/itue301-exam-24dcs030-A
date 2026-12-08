@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import mongoose from 'mongoose'
 import Appointment from '../models/Appointment.js'
 import Doctor from '../models/Doctor.js'
+import appointmentEvents from '../events/appointmentEvents.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import httpError from '../utils/httpError.js'
 
@@ -50,6 +51,13 @@ export const createAppointment = asyncHandler(async (req, res) => {
         visitType,
         fee,
         status: 'booked',
+      })
+
+      appointmentEvents.emit('appointment-booked', {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: appointment.date,
+        timeSlot: appointment.timeSlot,
       })
 
       return res.status(201).json({
